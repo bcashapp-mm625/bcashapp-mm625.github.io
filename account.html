@@ -605,15 +605,13 @@ function opt(a){return a.map(function(x){return '<option value="'+x.id+'">'+x.na
 $('#a2').onchange=async function(e){var c=$('#a3');c.innerHTML='<option value="">جاري التحميل…</option>';if(!e.target.value){c.innerHTML='<option value="">اختر المحافظة الأول</option>';return}try{var r=await j('/geo/centers?governorate_id='+e.target.value);c.innerHTML='<option value="">اختر المركز</option>'+opt(r)}catch(x){c.innerHTML='<option value="">تعذّر التحميل</option>'}};
 
 function done(d){localStorage.setItem('sand-token',d.token);localStorage.setItem('sand-user',JSON.stringify(d.user));if(new URLSearchParams(location.search).get('next')){location.href='./?cart=1';return}show()}
-var LBL={new:'جديد',payment_review:'مراجعة الدفع',confirmed:'مؤكد',shipped:'تم الشحن',out_for_delivery:'في الطريق',delivered:'تم التسليم',cancelled:'ملغي'};
+var LBL={new:'جديد',payment_review:'مراجعة الدفع',confirmed:'مؤكد',shipped:'تم الشحن',delivered:'تم التسليم',cancelled:'ملغي'};
 async function show(){var u=null;try{u=JSON.parse(localStorage.getItem('sand-user')||'null')}catch(e){}
  $('#guest').classList.toggle('hidden',!!u);$('#member').classList.toggle('hidden',!u);if(!u)return;
  $('#who').textContent='أهلاً '+u.full_name;$('#meta').textContent=[u.username,u.phone].filter(Boolean).join(' · ');
  try{var o=await j('/orders',{headers:{authorization:'Bearer '+localStorage.getItem('sand-token')}});
-  $('#orders').innerHTML=o.length?o.map(function(x){var hv=['confirmed','shipped','out_for_delivery','delivered'].indexOf(x.status)>-1;return '<div class="ord" data-oid="'+x.id+'" style="cursor:pointer"><div><b>طلب #'+x.number+'</b>'+(hv?'<br><span class="invchip">الفاتورة جاهزة</span>':'')+'<br><small>'+new Date(x.created_at).toLocaleDateString('ar-EG-u-nu-latn')+' · '+(x.total/100).toLocaleString('en-US')+' ج.م</small></div><span class="st '+(x.status==='delivered'?'done':x.status==='cancelled'?'cx':'')+'">'+(LBL[x.status]||x.status)+'</span></div>'}).join(''):'<div class="empty-box" style="padding:18px">لسه معملتش أي طلب.</div>'}catch(e){$('#orders').innerHTML='<div class="empty-box" style="padding:18px">تعذّر تحميل الطلبات.</div>'}
- document.querySelectorAll('#orders .ord').forEach(function(el){el.onclick=function(){openCOrder(el.dataset.oid)}})}
+  $('#orders').innerHTML=o.length?o.map(function(x){return '<div class="ord"><div><b>طلب #'+x.number+'</b><br><small>'+new Date(x.created_at).toLocaleDateString('ar-EG-u-nu-latn')+' · '+(x.total/100).toLocaleString('en-US')+' ج.م</small></div><span class="st '+(x.status==='delivered'?'done':x.status==='cancelled'?'cx':'')+'">'+(LBL[x.status]||x.status)+'</span></div>'}).join(''):'<div class="empty-box" style="padding:18px">لسه معملتش أي طلب.</div>'}catch(e){$('#orders').innerHTML='<div class="empty-box" style="padding:18px">تعذّر تحميل الطلبات.</div>'}}
 $('#cinvX').onclick=closeInvoice;$('#cinvImg').onclick=cinvPNG;$('#cinvPdf').onclick=cinvPDF;
-setInterval(function(){var u=null;try{u=JSON.parse(localStorage.getItem('sand-user')||'null')}catch(e){} if(u&&!$('#member').classList.contains('hidden')&&document.visibilityState==='visible')show()},25000);
 $('#fl').onsubmit=async function(e){e.preventDefault();say('');var a=$('#l1'),b=$('#l2'),ok=true;if(!a.value.trim()){fld(a,'اكتب اسم المستخدم أو الإيميل أو الموبايل');ok=false}if(!b.value){fld(b,'اكتب كلمة السر');ok=false}if(!ok)return;
  var btn=$('#loginBtn');btn.disabled=true;btn.textContent='جاري الدخول…';
  try{done(await j('/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({login:a.value.trim(),password:b.value})}))}catch(x){say(x.message)}finally{btn.disabled=false;btn.textContent='دخول'}};
@@ -683,23 +681,6 @@ async function cinvPDF(){var btn=$('#cinvPdf');btn.disabled=true;btn.textContent
   else{var pages=Math.ceil(H/pagePx);for(var p=0;p<pages;p++){var c=document.createElement('canvas');c.width=W;c.height=Math.min(pagePx,H-p*pagePx);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,p*pagePx,W,c.height,0,0,W,c.height);if(p>0)pdf.addPage();pdf.addImage(c.toDataURL('image/png'),'PNG',0,0,210,c.height*210/W)}}
   pdf.save(CINV.invoice.invoice_no+'.pdf');ct('تم حفظ الـ PDF في التنزيلات ✓');
  }catch(e){ct('تعذّر حفظ الـ PDF، جرّب تاني')}finally{if(holder)holder.remove();btn.disabled=false;btn.textContent='حفظ PDF'}}
-async function openCOrder(id){
- var m=document.createElement('div');m.className='cmod';m.innerHTML='<div class="cmodc"><div style="padding:20px;text-align:center;color:var(--muted)">جاري التحميل…</div></div>';
- m.addEventListener('mousedown',function(e){if(e.target===m)m.remove()});document.body.appendChild(m);
- try{var o=await j('/orders/'+id,{headers:{authorization:'Bearer '+CTOK()}});
-  var canCancel=['new','payment_review'].indexOf(o.status)>-1;
-  var hasInv=['confirmed','shipped','out_for_delivery','delivered'].indexOf(o.status)>-1;
-  m.querySelector('.cmodc').innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><b style="font-size:1.05rem">طلب #'+o.number+'</b><span class="st">'+(LBL[o.status]||o.status)+'</span><span style="margin-inline-start:auto"></span><button class="mini" id="cmx">إغلاق</button></div>'+
-  '<div class="sub"><span>التاريخ</span><b>'+new Date(o.created_at).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'short',timeStyle:'short'})+'</b></div>'+
-  '<div class="sub"><span>طريقة الدفع</span><b>'+esc(o.payment_method||'—')+'</b></div>'+
-  '<div style="margin:12px 0 6px"><b>المنتجات</b></div>'+o.items.map(function(i){return '<div class="sub"><span>'+esc(i.name)+(i.variant_label?' <small style="color:var(--muted)">'+esc(i.variant_label)+'</small>':'')+' × '+i.qty+'</span><b>'+egp2((i.paid_price!=null?i.paid_price:i.unit_price)*i.qty)+'</b></div>'}).join('')+
-  '<div class="sub"><span>المنتجات</span><b>'+egp2(o.subtotal)+'</b></div>'+(o.marketer_discount?'<div class="sub" style="color:#2e7d32"><span>خصم المسوق</span><b>-'+egp2(o.marketer_discount)+'</b></div>':'')+(o.discount?'<div class="sub" style="color:#2e7d32"><span>الخصم'+(o.coupon_code?' ('+esc(o.coupon_code)+')':'')+'</span><b>-'+egp2(o.discount)+'</b></div>':'')+'<div class="sub"><span>الشحن</span><b>'+egp2(o.shipping)+'</b></div><div class="sub" style="font-size:1rem"><span>الإجمالي</span><b>'+egp2(o.total)+'</b></div>'+
-  '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">'+(hasInv?'<button class="mini gold" id="cmInv">عرض الفاتورة</button>':'')+(canCancel?'<button class="mini red" id="cmCx">إلغاء الطلب</button>':'')+'</div>';
-  m.querySelector('#cmx').onclick=function(){m.remove()};
-  var bi=m.querySelector('#cmInv');if(bi)bi.onclick=function(){m.remove();openInvoice(id)};
-  var bc=m.querySelector('#cmCx');if(bc)bc.onclick=async function(){if(!confirm('إلغاء الطلب؟'))return;bc.disabled=true;try{await j('/orders/'+id+'/cancel',{method:'POST',headers:{authorization:'Bearer '+CTOK()}});m.remove();show();ct('تم إلغاء الطلب')}catch(e){ct('تعذّر الإلغاء');bc.disabled=false}};
- }catch(e){m.querySelector('.cmodc').innerHTML='<div style="padding:20px;text-align:center">تعذّر تحميل الطلب. <button class="mini" onclick="this.closest(\'.cmod\').remove()">إغلاق</button></div>'}
-}
 </script>
 <script src="member.js?v=2.2"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
