@@ -353,7 +353,7 @@ td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 }
 @media(max-width:460px){.grid{grid-template-columns:1fr 1fr;gap:10px}.pbody{padding:10px 12px}.pactions .view{display:none}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
-
+.icn{width:1.15em;height:1.15em;vertical-align:-0.22em;flex:none}.hbtn,.theme-btn{display:inline-flex;align-items:center;gap:6px}.hbtn .icn,.theme-btn .icn{width:19px;height:19px}.theme-btn{justify-content:center}.searchbox{position:relative}.searchbox button .icn{width:17px;height:17px}.sug{position:absolute;top:calc(100% + 6px);inset-inline:0;background:var(--card);border:1px solid var(--line-2);border-radius:14px;box-shadow:var(--shadow-lg);overflow:hidden;z-index:60}.sug a{display:flex;align-items:center;gap:10px;padding:8px 10px;text-decoration:none;color:inherit}.sug a:hover{background:var(--gold-soft)}.sug a img,.sug a .ph{width:40px;height:40px;object-fit:cover;border-radius:8px;flex:none}.sug .sp{flex:1;min-width:0}.sug .sp b{display:block;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sug .sp span{font-size:.78rem;color:var(--gold-2);font-weight:700}.sug .sc{font-size:.72rem;color:var(--muted);flex:none}.sug .none{padding:12px;font-size:.88rem;color:var(--muted)}.bottomnav{display:none}@media(max-width:760px){body{padding-bottom:66px}.bottomnav{display:flex;position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line-2);z-index:80;padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}.bottomnav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68rem;color:var(--brown);text-decoration:none;position:relative;padding:2px 8px}.bottomnav a .icn{width:21px;height:21px}.bottomnav .badge{position:absolute;top:-3px;inset-inline-end:2px}}
 .store-header{top:0!important}
 .hidden{display:none!important}
 .header-in{padding-inline:12px;gap:8px}
@@ -420,7 +420,7 @@ input,select,textarea{font-size:16px!important}
 <header class="store-header">
  <div class="wrap header-in" style="justify-content:space-between">
   <a class="logo" href="./"><img class="logo-img" src="mark.jpg" alt="شعار سند"><span><span class="logo-name">SAND</span><br><span class="logo-sub">سند</span></span></a>
-  <div class="header-actions"><a class="hbtn" href="./" style="text-decoration:none"><span class="ic">🏬</span>المتجر</a><button class="theme-btn" id="t" aria-label="تبديل الوضع">🌙</button></div>
+  <div class="header-actions"><a class="hbtn" href="./" style="text-decoration:none"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>المتجر</a><button class="theme-btn" id="t" aria-label="تبديل الوضع"></button></div>
  </div>
 </header>
 <main class="acc-wrap">
@@ -460,8 +460,79 @@ input,select,textarea{font-size:16px!important}
  <div id="member" class="hidden"><div id="mApp"></div></div>
 </main>
 <script>
+/* Code128-B barcode -> SVG string */
+function code128svg(text,h){
+  var P=["212222","222122","222221","121223","121322","131222","122213","122312","132212","221213","221312","231212","112232","122132","122231","113222","123122","123221","223211","221132","221231","213212","223112","312131","311222","321122","321221","312212","322112","322211","212123","212321","232121","111323","131123","131321","112313","132113","132311","211313","231113","231311","112133","112331","132131","113123","113321","133121","313121","211331","231131","213113","213311","213131","311123","311321","331121","312113","312311","332111","314111","221411","431111","111224","111422","121124","121421","141122","141221","112214","112412","122114","122411","142112","142211","241211","221114","413111","241112","134111","111242","121142","121241","114212","124112","124211","411212","421112","421211","212141","214121","412121","111143","111341","131141","114113","114311","411113","411311","113141","114131","311141","411131","211412","211214","211232","2331112"];
+  var codes=[104],sum=104;
+  for(var i=0;i<text.length;i++){var c=text.charCodeAt(i)-32;if(c<0||c>94)c=0;codes.push(c);sum+=c*(i+1)}
+  codes.push(sum%103);codes.push(106);
+  var x=10,bars="";
+  codes.forEach(function(c){var p=P[c];for(var k=0;k<p.length;k++){var w=+p[k];if(k%2===0)bars+='<rect x="'+x+'" y="0" width="'+w+'" height="'+(h||40)+'" fill="#000"/>';x+=w}});
+  var W=x+10;
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+(h||40)+'" width="'+W+'" height="'+(h||40)+'" preserveAspectRatio="none"><rect width="'+W+'" height="'+(h||40)+'" fill="#fff"/>'+bars+'</svg>';
+}
+
+/* SAND SVG line-icon set (stroke, Lucide-style) */
+var SAND_ICONS={
+moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+cart:'<circle cx="9" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21.5 7H6"/>',
+search:'<circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.35-4.35"/>',
+trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>',
+truck:'<rect x="1" y="4" width="14" height="12" rx="1"/><path d="M15 8h4l3 3v5h-7V8z"/><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="18.5" r="2"/>',
+chat:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+phone:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/>',
+shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+shieldcheck:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 11.5l2 2 4-4"/>',
+check:'<path d="M20 6L9 17l-5-5"/>',
+checkcircle:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/>',
+x:'<path d="M18 6L6 18M6 6l12 12"/>',
+heart:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+store:'<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/>',
+menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+ticket:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
+tag:'<path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.42 0l8.58-8.58a1 1 0 0 0 0-1.42z"/><path d="M7 7h.01"/>',
+wallet:'<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4h-4z"/>',
+card:'<rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/>',
+chartline:'<path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>',
+chartbar:'<path d="M12 20V10M18 20V4M6 20v-4"/>',
+paperclip:'<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+megaphone:'<path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+box:'<path d="M16.5 9.4L7.55 4.24M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.29 7L12 12l8.71-5M12 22V12"/>',
+camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+printer:'<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
+navigation:'<path d="M3 11l19-9-9 19-2-8-8-2z"/>',
+share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>',
+calc:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M9 19h6"/>',
+receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/><path d="M16 8H8M16 12H8M13 16H8"/>',
+home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
+eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+returns:'<path d="M3 2v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L3 8"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+leaf:'<path d="M11 20A7 7 0 0 1 4 13C4 8 8 4 20 4c0 12-4 16-9 16z"/><path d="M4 21c4.5-4.5 8-8 12-12"/>',
+alert:'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>',
+scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
+bellring:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M6 8a6 6 0 0 1 12 0" opacity=".4"/>',
+download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>',
+volume:'<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+mute:'<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/>'
+};
+function ic(n,cls){return '<svg class="icn'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(SAND_ICONS[n]||'')+'</svg>'}
+var EMOJI2ICON={'🛡️':'shield','🛡':'shield','🚚':'truck','💬':'chat','✔':'check','✓':'check','💵':'cash','📱':'phone','⭐':'star','🎁':'box','❤️':'heart','🔒':'shield','⚡':'flame','🏬':'store'};
+function icEmoji(e){var k=EMOJI2ICON[String(e||'').trim()];return k?ic(k):esc(e||'')}
+
 var API='https://sand-api-bcashapp-mm625.vercel.app/api',$=function(s){return document.querySelector(s)},root=document.documentElement;
-function th(m){root.dataset.theme=m;localStorage.setItem('sand-theme',m);$('#t').textContent=m==='dark'?'☀️':'🌙'}
+function th(m){root.dataset.theme=m;localStorage.setItem('sand-theme',m);$('#t').innerHTML=ic(m==='dark'?'sun':'moon')}
 th(localStorage.getItem('sand-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));$('#t').onclick=function(){th(root.dataset.theme==='dark'?'light':'dark')};
 var E={missing_fields:'كمّل كل الخانات',bad_username:'اسم المستخدم حروف إنجليزي وأرقام فقط (3 على الأقل)',bad_email:'الإيميل غير صحيح',bad_phone:'رقم الموبايل غير صحيح',weak_password:'كلمة السر قصيرة (8 حروف على الأقل)',password_mismatch:'كلمتا السر مش متطابقتين',already_exists:'اسم المستخدم أو الإيميل أو الموبايل ده مستخدم قبل كده',invalid_credentials:'البيانات غلط، راجعها وجرّب تاني',too_many_attempts:'محاولات كتير، استنى شوية وجرّب',blocked:'الحساب ده موقوف'};
 function say(t,ok){var m=$('#msg');m.className='msg '+(t?(ok?'ok':'err'):'');m.textContent=t||''}
