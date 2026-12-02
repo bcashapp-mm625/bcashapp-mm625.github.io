@@ -668,9 +668,11 @@ function renderCats(){
  $('#catNav').innerHTML=h;$('#filterChips').innerHTML=h;
 }
 function setCat(id){activeCat=id;renderCats();renderProducts();$('#products').scrollIntoView({behavior:'smooth'})}
+function normQ(s){return (s||'').toLowerCase().replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-0x660}).replace(/[\u06F0-\u06F9]/g,function(d){return d.charCodeAt(0)-0x6F0})}
+function pMatch(p,q){return p.name.toLowerCase().indexOf(q)>-1||p.cat.toLowerCase().indexOf(q)>-1||(p.sku||'').toLowerCase().indexOf(q)>-1||(p.barcode||'').indexOf(q)>-1}
 function renderProducts(){
- var q=($('#prodSearch').value||'').trim().toLowerCase();
- var list=P.filter(function(p){return(activeCat===0||p.catId===activeCat)&&(!q||p.name.toLowerCase().indexOf(q)>-1||p.cat.toLowerCase().indexOf(q)>-1)});
+ var q=normQ(($('#prodSearch').value||'').trim());
+ var list=P.filter(function(p){return(activeCat===0||p.catId===activeCat)&&(!q||pMatch(p,q))});
  if(sortMode==='low')list.sort(function(a,b){return a.price-b.price});
  if(sortMode==='high')list.sort(function(a,b){return b.price-a.price});
  if(favOnly)list=list.filter(function(p){return isFav(p.id)});
@@ -688,9 +690,9 @@ function resetFilters(){$('#prodSearch').value='';$('#headSearch').value='';acti
 $('#prodSearch').oninput=renderProducts;$('#sortSel').onchange=function(){sortMode=this.value;renderProducts()};
 var sugTimer=null;
 function hideSug(){$('#headSug').classList.add('hidden')}
-function renderSug(q){var box=$('#headSug');q=(q||'').trim().toLowerCase();
+function renderSug(q){var box=$('#headSug');q=normQ((q||'').trim());
  if(!q){hideSug();return}
- var hits=P.filter(function(p){return p.name.toLowerCase().indexOf(q)>=0||(p.cat||'').toLowerCase().indexOf(q)>=0}).slice(0,6);
+ var hits=P.filter(function(p){return pMatch(p,q)}).slice(0,6);
  box.innerHTML=hits.length?hits.map(function(p){return '<a href="#products" data-pid="'+p.id+'">'+imgHTML(p)+'<span class="sp"><b>'+esc(p.name)+'</b><span>'+fmt(p.price)+'</span></span><span class="sc">'+esc(p.cat||'')+'</span></a>'}).join(''):'<div class="none">مفيش نتائج لـ «'+esc(q)+'» — جرّب كلمة تانية</div>';
  box.classList.remove('hidden');
  box.querySelectorAll('a[data-pid]').forEach(function(a){a.onclick=function(e){e.preventDefault();hideSug();$('#headSearch').value='';openProduct(a.dataset.pid)}})}
