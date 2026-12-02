@@ -651,7 +651,7 @@ async function openInvoice(id){
   $('#cinvSheet').innerHTML=cinvHTML(d);
   renderQRInto($('#cinvSheet .qbox'),cinvVURL(d.order));
   fitInv();
- }catch(e){$('#cinvSheet').innerHTML='<div style="padding:40px;text-align:center;color:var(--muted)">'+(e.message==='invoice_not_ready'?'الفاتورة بتظهر بعد تأكيد الطلب.':'تعذّر تحميل الفاتورة.')+'</div>'}
+ }catch(e){$('#cinvSheet').innerHTML='<div style="padding:40px;text-align:center;color:var(--muted)">'+(e.code==='invoice_not_ready'?'الفاتورة بتظهر بعد تأكيد الطلب.':'تعذّر تحميل الفاتورة.')+'</div>'}
 }
 function closeInvoice(){$('#cinv').classList.add('hidden');document.body.style.overflow='';CINV=null}
 function fitInv(){var w=Math.min(document.documentElement.clientWidth-12,794);var sc=w/794;var el=$('#cinvSheet .inv');if(el){el.style.transform='scale('+sc+')';el.style.transformOrigin='top right';$('#cinvSheet').style.height=(el.offsetHeight*sc+20)+'px'}}
