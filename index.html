@@ -923,7 +923,7 @@ var CPE={invalid_code:'الكود غير صحيح',coupon_expired:'الكوبو�
  catch(e){var d=0;COUPON=null;refreshTotals();m.className='aff-msg bad';m.textContent=CPE[e.message]||'الكود غير صحيح'}}})();
 (function(){var b=document.getElementById('affChk');if(!b)return;b.onclick=async function(){var v=document.getElementById('coAff').value.trim(),m=document.getElementById('affMsg');if(!v){m.textContent='';return}m.className='aff-msg';m.textContent='جاري التحقق…';try{var r=await j('/affiliate/check?code='+encodeURIComponent(v));m.className='aff-msg '+(r.valid?'ok':'bad');m.textContent=r.valid?'✓ الكود صحيح':(AFFE[r.reason]||'الكود غير صحيح')}catch(e){m.className='aff-msg bad';m.textContent='سجّل دخولك الأول أو جرّب تاني'}}})();
 </script>
-<script src="push-client.js" defer></script>
-<script src="widgets.js" defer></script>
+<script src="push-client.js?v=2.1" defer></script>
+<script src="widgets.js?v=2.1" defer></script>
 </body>
 </html>

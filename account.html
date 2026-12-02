@@ -574,8 +574,8 @@ $('#fr').onsubmit=async function(e){e.preventDefault();say('');if(!v1()){step(1)
  var body={username:$('#r1').value.trim(),full_name:$('#r2').value.trim(),phone:$('#r3').value.replace(/[\s-]/g,''),email:$('#r4').value.trim(),password:$('#r5').value,confirm_password:$('#r6').value,address:{country_id:$('#a1').value,governorate_id:$('#a2').value,center_id:$('#a3').value,village:$('#a4').value.trim(),details:$('#a5').value.trim()}};
  try{done(await j('/auth/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}))}catch(x){say(x.message);if(['already_exists','bad_username','bad_email','bad_phone','weak_password','password_mismatch'].indexOf(x.code)>-1)step(1),say(x.message)}finally{btn.disabled=false;btn.textContent='إنشاء الحساب'}};
 </script>
-<script src="member.js"></script>
+<script src="member.js?v=2.1"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
-<script src="push-client.js" defer></script>
-<script src="widgets.js" defer></script>
+<script src="push-client.js?v=2.1" defer></script>
+<script src="widgets.js?v=2.1" defer></script>
 </body></html>

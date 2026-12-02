@@ -1,5 +1,6 @@
 /* SAND storefront widgets v2: WhatsApp-like customer chat (grouped bubbles, stable scroll, keyboard safe, WebAudio sounds) + live notification toasts. */
 (function(){
+var WIDGET_VER='2.1';console.log('SAND widgets v'+WIDGET_VER);
 var API='https://sand-api-bcashapp-mm625.vercel.app/api';
 var tok=function(){return localStorage.getItem('sand-token')};
 var css=document.createElement('style');
@@ -16,7 +17,7 @@ css.textContent=[
 '.sw-hd .hb{margin-inline-start:auto;display:flex;gap:6px}',
 '.sw-hd .hb button{border:0;background:rgba(255,255,255,.2);color:#fff;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer}',
 '.sw-ms{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--card-2,#f6ead7);overflow-anchor:auto}',
-'.sw-b{max-width:82%;padding:8px 12px 6px;border-radius:16px;white-space:pre-wrap;word-break:break-word;font-size:.95rem;line-height:1.55;box-shadow:0 1px 1px rgba(60,35,5,.08)}',
+'.sw-ver{text-align:center;font-size:.66rem;opacity:.5;padding:1px 0 2px;direction:ltr}','.sw-b{max-width:82%;padding:8px 12px 6px;border-radius:16px;white-space:pre-wrap;word-break:break-word;font-size:.95rem;line-height:1.55;box-shadow:0 1px 1px rgba(60,35,5,.08)}',
 '.sw-b.grp{margin-top:-4px}',
 '.sw-b.user{align-self:flex-start;background:#d4a24f;color:#2b1a08}',
 '.sw-b.user.tail{border-end-start-radius:4px}',
@@ -62,7 +63,7 @@ var IC={
  mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>'
 };
 var fab=el('<button class="sw-fab" type="button" aria-label="الدعم والدردشة">'+IC.chat+'</button>');
-var panel=el('<div class="sw-panel" role="dialog" aria-label="خدمة العملاء"><div class="sw-hd"><div style="display:flex">'+IC.chat+'</div><div><b>خدمة عملاء سند</b><small id="swSt">بنرد عليك هنا</small></div><div class="hb"><button id="swMute" type="button" aria-label="كتم الصوت"></button><button class="x" type="button" aria-label="إغلاق">'+IC.x+'</button></div></div><div class="sw-ms" id="swMs"></div><button class="sw-jump" id="swJump" type="button">'+IC.down+' رسائل جديدة <span class="n" id="swJumpN"></span></button><div class="sw-ch" id="swCh"></div><form class="sw-ib" id="swF" autocomplete="off"><textarea id="swI" placeholder="اكتب رسالتك…" maxlength="1000" rows="1" enterkeyhint="send" autocomplete="off"></textarea><button type="submit" aria-label="إرسال">'+IC.send+'</button></form></div>');
+var panel=el('<div class="sw-panel" role="dialog" aria-label="خدمة العملاء"><div class="sw-hd"><div style="display:flex">'+IC.chat+'</div><div><b>خدمة عملاء سند</b><small id="swSt">بنرد عليك هنا</small></div><div class="hb"><button id="swMute" type="button" aria-label="كتم الصوت"></button><button class="x" type="button" aria-label="إغلاق">'+IC.x+'</button></div></div><div class="sw-ms" id="swMs"></div><button class="sw-jump" id="swJump" type="button">'+IC.down+' رسائل جديدة <span class="n" id="swJumpN"></span></button><div class="sw-ch" id="swCh"></div><form class="sw-ib" id="swF" autocomplete="off"><textarea id="swI" placeholder="اكتب رسالتك…" maxlength="1000" rows="1" enterkeyhint="send" autocomplete="off"></textarea><button type="submit" aria-label="إرسال">'+IC.send+'</button></form><div class="sw-ver">سند v'+WIDGET_VER+'</div></div>');
 var toasts=el('<div class="sw-toasts"></div>');
 document.body.appendChild(toasts);document.body.appendChild(fab);document.body.appendChild(panel);
 var ms=panel.querySelector('#swMs'),inp=panel.querySelector('#swI'),form=panel.querySelector('#swF'),chips=panel.querySelector('#swCh'),st=panel.querySelector('#swSt'),jump=panel.querySelector('#swJump'),jumpN=panel.querySelector('#swJumpN'),muteBtn=panel.querySelector('#swMute');
