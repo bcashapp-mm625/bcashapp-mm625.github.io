@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAND | ساند</title>
+<meta name="theme-color" content="#f6e4d0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6e4d0;--card:#fff8ef;--ink:#2b1a08;--muted:#7a5a35;--gold1:#c28a43;--gold2:#8f5f26;--line:#e3c9a8;--foot:#2b1a08;--footink:#f6e4d0}
+[data-theme=dark]{--bg:#17100a;--card:#241a10;--ink:#f6e4d0;--muted:#c9a574;--gold1:#d4a24f;--gold2:#ad7a3b;--line:#3a2a18;--foot:#0f0a06;--footink:#d9bf9a}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Noto Kufi Arabic','Noto Sans Arabic',sans-serif;transition:background .2s,color .2s}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 5vw;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.logo{font-family:'Playfair Display',serif;letter-spacing:.35em;font-size:26px;color:var(--gold2)}
+[data-theme=dark] .logo{color:var(--gold1)}
+button{font-family:inherit;cursor:pointer}
+.icon{background:none;border:1px solid var(--line);color:var(--ink);border-radius:50%;width:40px;height:40px;font-size:18px}
+.btn{background:linear-gradient(135deg,var(--gold1),var(--gold2));color:#fff;border:0;border-radius:10px;padding:12px 26px;font-size:16px;font-weight:600}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;padding:40px 5vw}
+.hero h1{font-size:clamp(28px,5vw,48px);line-height:1.4;margin-bottom:12px}
+.hero p{color:var(--muted);margin-bottom:22px;font-size:17px}
+.hero img{width:100%;border-radius:18px;max-height:380px;object-fit:cover;border:1px solid var(--line)}
+h2{padding:10px 5vw;font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;padding:10px 5vw 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card .ph{height:160px;border-radius:10px;background:linear-gradient(135deg,#e9d3b8,#c9a574);display:flex;align-items:center;justify-content:center;color:#8a5f2b;overflow:hidden}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card b{display:block;margin:10px 0 4px}.card span{color:var(--gold2);font-weight:700}
+[data-theme=dark] .card span{color:var(--gold1)}
+.empty{padding:30px 5vw 50px;color:var(--muted)}
+footer{background:var(--foot);color:var(--footink);padding:28px 5vw;text-align:center;font-size:14px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">SAND</div>
+  <div style="display:flex;gap:10px"><button class="icon" id="t" aria-label="الوضع الداكن">🌙</button></div>
+</header>
+<section class="hero">
+  <div><h1>ساند، أناقة بلون الرمال</h1><p>منتجات مختارة بعناية، توصيل لكل محافظات مصر.</p><button class="btn" onclick="document.getElementById('p').scrollIntoView({behavior:'smooth'})">تصفح المنتجات</button></div>
+  <img src="logo.jpg" alt="SAND">
+</section>
+<h2 id="p">المنتجات</h2>
+<div class="grid" id="g"></div>
+<div class="empty" id="e" hidden>المنتجات قريبا. تابعنا!</div>
+<footer>© SAND</footer>
+<script>
+const API='https://sand-api-bcashapp-mm625.vercel.app/api';
+const root=document.documentElement,tb=document.getElementById('t');
+function setTheme(m){root.dataset.theme=m;localStorage.setItem('sand-theme',m);tb.textContent=m==='dark'?'☀️':'🌙'}
+setTheme(localStorage.getItem('sand-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+tb.onclick=()=>setTheme(root.dataset.theme==='dark'?'light':'dark');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sig='';
+async function load(){
+ try{const r=await fetch(API+'/products');const d=await r.json();const list=Array.isArray(d)?d:(d.products||[]);
+  const s=JSON.stringify(list);if(s===sig)return;sig=s;
+  document.getElementById('e').hidden=list.length>0;
+  document.getElementById('g').innerHTML=list.map(p=>`<div class="card"><div class="ph">${p.image_id?`<img src="${API}/images/${esc(p.image_id)}" alt="">`:'SAND'}</div><b>${esc(p.name_ar||p.name)}</b><span>${(Number(p.price_piasters||p.price||0)/100).toLocaleString('ar-EG')} ج.م</span></div>`).join('');
+ }catch(e){}
+}
+load();setInterval(load,5000);
+</script>
+</body>
+</html>
