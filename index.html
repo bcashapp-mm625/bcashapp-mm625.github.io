@@ -740,6 +740,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 var AFFE={invalid_code:'كود المسوّق غير صحيح.',self_referral:'مينفعش تستخدم كودك الشخصي أو كود مرتبط بحسابك.',affiliate_disabled:'نظام الأكواد غير مفعّل حالياً.'};
 (function(){var b=document.getElementById('affChk');if(!b)return;b.onclick=async function(){var v=document.getElementById('coAff').value.trim(),m=document.getElementById('affMsg');if(!v){m.textContent='';return}m.className='aff-msg';m.textContent='جاري التحقق…';try{var r=await j('/affiliate/check?code='+encodeURIComponent(v));m.className='aff-msg '+(r.valid?'ok':'bad');m.textContent=r.valid?'✓ الكود صحيح':(AFFE[r.reason]||'الكود غير صحيح')}catch(e){m.className='aff-msg bad';m.textContent='سجّل دخولك الأول أو جرّب تاني'}}})();
 </script>
+<script src="push-client.js" defer></script>
 <script src="widgets.js" defer></script>
 </body>
 </html>

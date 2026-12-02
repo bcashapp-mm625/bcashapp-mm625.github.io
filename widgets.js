@@ -66,5 +66,6 @@ async function loop(){if(running||!tok())return;running=true;try{if(since===null
   if(ev.type==='chat'){if(open)load(false);else setBadge(badge+1)}
   if(ev.type==='order_status'){window.dispatchEvent(new CustomEvent('sand-order',{detail:ev.payload}))}
   if(ev.type==='return'||ev.type==='ticket')window.dispatchEvent(new CustomEvent('sand-refresh'))})}catch(e){if(e.status===401)break;await new Promise(function(r){setTimeout(r,4000)})}}}catch(e){}running=false}
+if(window.SandPush&&tok())setTimeout(function(){SandPush.init({api:API,token:tok,scope:'user'})},4000);
 loop();window.addEventListener('storage',function(){loop()});window.SandWidgets={open:openP,toast:toast,start:loop};
 })();
