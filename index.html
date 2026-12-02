@@ -383,6 +383,12 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}.drawer{visibility:hi
 .coupon-row .mini-btn{height:40px;flex-shrink:0;margin:0}
 .coupon-msg{font-size:12px;line-height:16px;min-height:16px;margin-top:6px}
 input,select,textarea{font-size:16px!important}
+/* UX1 consistency (Muse audit): unified radius + section rhythm */
+:root{--radius:14px}
+.block{padding-block:24px}
+@media(min-width:761px){.block{padding-block:32px}}
+.sec-head{margin-bottom:12px}
+.trust>div{min-height:0}
 </style>
 </head>
 <body>
@@ -712,12 +718,11 @@ function renderExtras(){
  var cs=C.map(function(c){var ps=P.filter(function(p){return p.catId===c.id});return{c:c,n:ps.length,img:(ps.filter(function(p){return p.img})[0]||{}).img}}).filter(function(x){return x.n>0});
  $('#catsSec').classList.toggle('hidden',!cs.length);
  $('#catsGrid').innerHTML=cs.map(function(x){return '<div class="cat-card" onclick="setCat('+x.c.id+')">'+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=ph>S</div>\'">':'<div class="ph">S</div>')+'<b>'+esc(x.c.name)+'</b><span>'+x.n.toLocaleString('en-US')+' منتج</span></div>'}).join('');
- var st=[];if(P.length)st.push([P.length,'منتج متاح']);var nc=cs.length;if(nc)st.push([nc,'قسم']);if(PM.length)st.push([PM.length,'طريقة دفع']);
- $('#heroStats').innerHTML=st.map(function(x){return '<div><b>'+x[0].toLocaleString('en-US')+'</b><span>'+x[1]+'</span></div>'}).join('');$('#heroStats').classList.toggle('hidden',!st.length);
  renderRecent();setupFlash();
  var tr=Array.isArray(S.trust_items)?S.trust_items.filter(function(x){return x&&x.title}):[];
  if(!tr.length){
   if(PM.length)tr.push({icon:'shield',title:'طرق دفع واضحة',text:PM.map(function(m){return m.name}).join(' / ')});
+  if(Number.isInteger(S.return_days)&&S.return_days>0)tr.push({icon:'check',title:'إرجاع سهل',text:'خلال '+S.return_days+' يوم'});
   if(Number.isInteger(S.free_shipping_over)&&S.free_shipping_over>0)tr.push({icon:'truck',title:'شحن مجاني',text:'للطلبات فوق '+fmt(S.free_shipping_over/100)});
   var wa=(S.contact_whatsapp||'').toString().replace(/[^\d]/g,'');if(wa)tr.push({icon:'chat',title:'تواصل معنا',text:'على واتساب مباشرة'});
  }
@@ -730,8 +735,8 @@ function renderExtras(){
 
 }
 function renderPay(){
- var g=$('#payGrid');$('#paySec').classList.toggle('hidden',!PM.length);
- g.innerHTML=PM.map(function(m){return '<div class="pay-card"><div class="ic">'+(m.kind==='cod'?ic('cash'):ic('phone'))+'</div><h3>'+esc(m.name)+'</h3>'+(m.instructions?'<p>'+esc(m.instructions)+'</p>':'')+'</div>'}).join('');
+ // payment methods live in the trust strip + checkout; no standalone homepage section (Muse UX audit)
+ $('#paySec').classList.add('hidden');
 }
 function renderSettings(){
  var wa=(S.contact_whatsapp||'').toString().replace(/[^\d]/g,'');
