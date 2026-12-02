@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6e4d0">
 <title>سند SAND</title>
@@ -376,6 +376,8 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}.drawer{visibility:hi
 .pay-info{background:var(--card-2);border:1px dashed var(--line-2);border-radius:12px;padding:10px 12px;font-size:.88rem;margin-top:8px;white-space:pre-line}
 .hero-card .lead{max-width:44ch}
 .order-line{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;padding:4px 0}
+.aff-row{display:flex;gap:8px}.aff-row input{flex:1;min-height:48px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--paper);color:var(--brown)}.aff-msg{font-size:.85rem;margin-top:6px;color:var(--muted)}.aff-msg.ok{color:#2f7d4f}.aff-msg.bad{color:#b3392f}
+input,select,textarea{font-size:16px!important}
 </style>
 </head>
 <body>
@@ -490,6 +492,7 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}.drawer{visibility:hi
     </div>
     <h3 style="margin:16px 0 10px">طريقة الدفع</h3>
     <div id="payOpts"></div>
+    <div id="affBox" class="hidden"><h3 style="margin:16px 0 8px">كود مسوّق (اختياري)</h3><div class="aff-row"><input id="coAff" placeholder="مثال: SANDAHMED" autocomplete="off" autocapitalize="characters" dir="ltr"><button type="button" class="mini-btn" id="affChk">تحقق</button></div><div id="affMsg" class="aff-msg"></div></div>
     <div id="transferBox" class="transfer-box hidden">
      <div class="field"><label>رقم عملية التحويل *</label><input id="coRef" placeholder="رقم العملية من إيصال التحويل"></div>
      <div class="field"><label>صورة إيصال التحويل *</label><input type="file" id="receiptFile" accept="image/*"><img id="receiptPreview" class="receipt-preview hidden" alt="معاينة الإيصال"></div>
@@ -690,6 +693,7 @@ async function enterCheckout(){
   $('#coGov').innerHTML='<option value="">اختر المحافظة…</option>'+GOV.map(function(g){return '<option value="'+g.id+'">'+esc(g.name_ar)+'</option>'}).join('');
   $('#addrSel').innerHTML=ADDR.map(function(a){return '<option value="'+a.id+'">'+esc([a.governorate,a.center,a.details].filter(Boolean).join('، '))+'</option>'}).join('')+'<option value="new">+ عنوان جديد</option>';
   onAddrChange();
+  $('#affBox').classList.toggle('hidden',!(S&&S.affiliate_enabled===true));
   $('#payOpts').innerHTML=PM.length?PM.map(function(m,i){return '<label class="pay-opt"><input type="radio" name="pay" value="'+m.id+'" data-kind="'+m.kind+'"'+(i===0?' checked':'')+'><span><b>'+(m.kind==='cod'?'💵 ':'📱 ')+esc(m.name)+'</b>'+(m.instructions?'<span>'+esc(m.instructions)+'</span>':'')+'</span></label>'}).join(''):'<div class="auth-note">طرق الدفع لسه مش متاحة. جرّب بعد شوية.</div>';
   onPayChange();
  }catch(e){if(e.status===401){localStorage.removeItem('sand-token');enterCheckout()}else showErr('تعذّر تحميل بيانات الطلب، جرّب تاني.')}
@@ -713,6 +717,7 @@ $('#placeOrder').onclick=async function(){
   body.address={country_id:1,governorate_id:+$('#coGov').value,center_id:+$('#coCenter').value,village:$('#coVillage').value.trim(),details:$('#coDetails').value.trim()}}
  else body.address_id=+a;
  if(pay.kind==='transfer'){var ref=$('#coRef').value.trim();if(!ref)return showErr('اكتب رقم عملية التحويل.');if(!receiptData)return showErr('ارفع صورة إيصال التحويل.');body.transfer_ref=ref;body.receipt=receiptData}
+ var ac=($('#coAff')&&$('#coAff').value||'').trim();if(ac&&!$('#affBox').classList.contains('hidden')){try{var cr=await j('/affiliate/check?code='+encodeURIComponent(ac));if(!cr.valid)return showErr(AFFE[cr.reason]||'كود المسوّق غير صحيح.');body.aff_code=ac}catch(x){return showErr('تعذّر التحقق من كود المسوّق.')}}
  if(!body.items.length)return showErr('السلة فاضية.');
  btn.disabled=true;btn.textContent='جاري التأكيد…';
  try{
@@ -730,5 +735,10 @@ if(location.hash==='#cart'||new URLSearchParams(location.search).get('cart')){se
 updateCartUI();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
+<script>
+var AFFE={invalid_code:'كود المسوّق غير صحيح.',self_referral:'مينفعش تستخدم كودك الشخصي أو كود مرتبط بحسابك.',affiliate_disabled:'نظام الأكواد غير مفعّل حالياً.'};
+(function(){var b=document.getElementById('affChk');if(!b)return;b.onclick=async function(){var v=document.getElementById('coAff').value.trim(),m=document.getElementById('affMsg');if(!v){m.textContent='';return}m.className='aff-msg';m.textContent='جاري التحقق…';try{var r=await j('/affiliate/check?code='+encodeURIComponent(v));m.className='aff-msg '+(r.valid?'ok':'bad');m.textContent=r.valid?'✓ الكود صحيح':(AFFE[r.reason]||'الكود غير صحيح')}catch(e){m.className='aff-msg bad';m.textContent='سجّل دخولك الأول أو جرّب تاني'}}})();
+</script>
+<script src="widgets.js" defer></script>
 </body>
 </html>

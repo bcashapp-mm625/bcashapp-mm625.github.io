@@ -369,7 +369,7 @@ td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .seg button.on{background:linear-gradient(135deg,var(--gold-2),var(--gold));color:#fff;box-shadow:0 6px 16px rgba(173,122,59,.3)}
 .f{margin-bottom:14px}
 .f label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px;color:var(--brown-2)}
-.f input,.f select,.f textarea{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--paper);color:var(--brown);font-size:1rem;min-height:48px}
+.f input,.f select,.f textarea{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--paper);color:var(--brown);font-size:16px;min-height:48px}
 .f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(173,122,59,.18)}
 .f.bad input,.f.bad select,.f.bad textarea{border-color:var(--red)}
 .f .em{color:var(--red);font-size:.8rem;margin-top:4px;min-height:0}
@@ -391,6 +391,29 @@ td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .st{font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--gold-soft);color:var(--gold)}
 .st.done{background:var(--green-bg);color:var(--green)}.st.cx{background:var(--red-bg);color:var(--red)}
 h3.sec{margin:20px 0 10px;font-size:1.05rem}
+input,select,textarea{font-size:16px!important}
+.mtabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;position:sticky;top:0;background:var(--card,var(--paper));z-index:5;-webkit-overflow-scrolling:touch;scrollbar-width:none}.mtabs::-webkit-scrollbar{display:none}
+.mtabs button{flex:none;border:1px solid var(--line-2);background:var(--card);color:var(--brown);border-radius:999px;padding:9px 15px;font-family:inherit;font-size:.9rem;position:relative}
+.mtabs button.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+.mtabs .bd{position:absolute;top:-5px;inset-inline-end:-3px;background:#d23b2f;color:#fff;border-radius:10px;font-size:.7rem;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.cardx{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--paper)}
+.cardx h4{margin:0 0 4px}.cardx small,.muted{color:var(--muted)}
+.tl{list-style:none;margin:10px 0 0;padding:0;position:relative}
+.tl li{position:relative;padding:0 26px 14px 0;font-size:.9rem}
+.tl li:before{content:"";position:absolute;right:5px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+.tl li:after{content:"";position:absolute;right:10px;top:20px;bottom:-4px;width:2px;background:var(--line-2)}
+.tl li:last-child:after{display:none}.tl li.cur:before{background:var(--green);box-shadow:0 0 0 4px var(--green-bg)}
+.tl li.fut{opacity:.45}.tl li.fut:before{background:var(--line-2);box-shadow:none}
+.mini{border:1px solid var(--line-2);background:var(--card);color:var(--brown);border-radius:10px;padding:8px 12px;font-family:inherit;font-size:.88rem;min-height:40px}
+.mini.gold{background:var(--gold);color:#fff;border-color:var(--gold)}.mini.red{color:var(--red)}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sub{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+.big{font-size:1.5rem;font-weight:800;color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tmsg{padding:9px 12px;border-radius:12px;margin:6px 0;font-size:.92rem;white-space:pre-wrap;max-width:88%}
+.tmsg.user{background:var(--gold-soft);margin-inline-end:auto}.tmsg.admin{background:var(--card);border:1px solid var(--line-2);margin-inline-start:auto}
+.tmsg img{max-width:100%;border-radius:8px;display:block;margin-top:6px}
+.dang{border:1px solid var(--red);border-radius:14px;padding:12px;margin-top:16px}
 </style>
 </head>
 <body>
@@ -434,14 +457,7 @@ h3.sec{margin:20px 0 10px;font-size:1.05rem}
   <div id="msg" class="msg"></div>
  </div>
 
- <div id="member" class="hidden">
-  <div class="acc-card prof">
-   <h2 id="who"></h2><div class="meta" id="meta"></div>
-   <div class="btn-row"><a class="btn btn-gold" href="./" style="text-decoration:none;text-align:center">تابع التسوق</a><button class="btn btn-ghost" id="lo" type="button">تسجيل الخروج</button></div>
-   <h3 class="sec">طلباتي</h3>
-   <div id="orders"><div class="skel" style="height:60px;border-radius:14px"></div></div>
-  </div>
- </div>
+ <div id="member" class="hidden"><div id="mApp"></div></div>
 </main>
 <script>
 var API='https://sand-api-bcashapp-mm625.vercel.app/api',$=function(s){return document.querySelector(s)},root=document.documentElement;
@@ -486,7 +502,7 @@ $('#fr').onsubmit=async function(e){e.preventDefault();say('');if(!v1()){step(1)
  var btn=$('#regBtn');btn.disabled=true;btn.textContent='جاري إنشاء الحساب…';
  var body={username:$('#r1').value.trim(),full_name:$('#r2').value.trim(),phone:$('#r3').value.replace(/[\s-]/g,''),email:$('#r4').value.trim(),password:$('#r5').value,confirm_password:$('#r6').value,address:{country_id:$('#a1').value,governorate_id:$('#a2').value,center_id:$('#a3').value,village:$('#a4').value.trim(),details:$('#a5').value.trim()}};
  try{done(await j('/auth/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}))}catch(x){say(x.message);if(['already_exists','bad_username','bad_email','bad_phone','weak_password','password_mismatch'].indexOf(x.code)>-1)step(1),say(x.message)}finally{btn.disabled=false;btn.textContent='إنشاء الحساب'}};
-$('#lo').onclick=function(){localStorage.removeItem('sand-token');localStorage.removeItem('sand-user');show()};
-show();
 </script>
+<script src="member.js"></script>
+<script src="widgets.js" defer></script>
 </body></html>
