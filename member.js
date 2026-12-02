@@ -8,7 +8,7 @@ var ERR2={application_pending:'طلبك الحالي لسه قيد المراج�
 var M={tab:'orders',orders:[],returns:[],notes:[],tickets:[],addrs:[],aff:null,open:{},data:{}};
 function tk(){return localStorage.getItem('sand-token')}
 function eh(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function egp(p){return (p/100).toLocaleString('ar-EG',{maximumFractionDigits:2})+' ج.م'}
+function egp(p){return (p/100).toLocaleString('en-US',{maximumFractionDigits:2})+' ج.م'}
 function dt(d){return new Date(d).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
 async function A(p,o){o=o||{};o.headers=Object.assign({'content-type':'application/json',authorization:'Bearer '+tk()},o.headers||{});var r=await fetch(API+p,o);var d=await r.json().catch(function(){return{}});if(!r.ok){if(r.status===401){localStorage.removeItem('sand-token');localStorage.removeItem('sand-user');location.reload()}var e=new Error(ERR2[d.error]||E[d.error]||'حصلت مشكلة، جرّب تاني');e.code=d.error;throw e}return d}
 function flash(t,ok){var m=document.getElementById('mMsg');if(!m)return;m.className='msg '+(t?(ok?'ok':'err'):'');m.textContent=t||'';if(t){m.scrollIntoView({block:'nearest'});clearTimeout(flash.t);flash.t=setTimeout(function(){m.className='msg';m.textContent=''},6000)}}
