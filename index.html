@@ -377,6 +377,11 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}.drawer{visibility:hi
 .hero-card .lead{max-width:44ch}
 .order-line{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;padding:4px 0}
 .aff-row{display:flex;gap:8px}.aff-row input{flex:1;min-height:48px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--paper);color:var(--brown)}.aff-msg{font-size:.85rem;margin-top:6px;color:var(--muted)}.aff-msg.ok{color:#2f7d4f}.aff-msg.bad{color:#b3392f}
+.coupon-toggle{font-size:13px;font-weight:600;color:var(--gold);background:none;border:0;padding:6px 0;cursor:pointer}
+.coupon-row{display:flex;gap:8px;align-items:center}
+.coupon-row input{flex:1;min-width:0;height:40px;min-height:40px;padding:0 10px;font-size:14px;border-radius:10px;border:1.5px solid var(--line-2);background:var(--paper);color:var(--brown);letter-spacing:1px}
+.coupon-row .mini-btn{height:40px;flex-shrink:0;margin:0}
+.coupon-msg{font-size:12px;line-height:16px;min-height:16px;margin-top:6px}
 input,select,textarea{font-size:16px!important}
 </style>
 </head>
@@ -517,7 +522,7 @@ input,select,textarea{font-size:16px!important}
      <div class="field"><label>رقم عملية التحويل *</label><input id="coRef" placeholder="رقم العملية من إيصال التحويل"></div>
      <div class="field"><label>صورة إيصال التحويل *</label><input type="file" id="receiptFile" accept="image/*"><img id="receiptPreview" class="receipt-preview hidden" alt="معاينة الإيصال"></div>
     </div>
-    <h3 style="margin:16px 0 8px">كوبون خصم (اختياري)</h3><div class="aff-row"><input id="coCoupon" placeholder="مثال: SALE10" autocomplete="off" autocapitalize="characters" dir="ltr"><button type="button" class="mini-btn" id="couponChk">تطبيق</button></div><div id="couponMsg" class="aff-msg"></div>
+    <div style="margin-top:14px"><button type="button" id="couponToggle" class="coupon-toggle">عندك كوبون خصم؟ ⌄</button><div id="couponForm" class="hidden"><div class="coupon-row"><input id="coCoupon" placeholder="مثال: SALE10" autocomplete="off" autocapitalize="characters" dir="ltr"><button type="button" class="mini-btn" id="couponChk">تطبيق</button></div><div id="couponMsg" class="aff-msg coupon-msg"></div></div></div>
     <div class="tot-row" style="margin-top:14px"><span>المجموع</span><b id="coSub">0</b></div>
     <div class="tot-row"><span>الشحن</span><b id="coShip">—</b></div>
     <div class="tot-row hidden" id="coDiscRow" style="color:var(--green,#2a7d2a)"><span id="coDiscLbl">الخصم</span><b id="coDisc">0</b></div>
@@ -884,14 +889,15 @@ $('#toCheckout').onclick=enterCheckout;
 function showErr(t){var e=$('#coError');e.textContent=t;e.classList.remove('hidden')}
 var receiptData=null;
 $('#receiptFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var img=new Image(),u=URL.createObjectURL(f);img.onload=function(){var m=1100,s=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);var q=.8,d=c.toDataURL('image/jpeg',q);while(d.length>520000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}receiptData=d;var pv=$('#receiptPreview');pv.src=d;pv.classList.remove('hidden');URL.revokeObjectURL(u)};img.onerror=function(){showErr('الصورة دي مش مدعومة، جرّب صورة تانية.')};img.src=u};
-$('#placeOrder').onclick=async function(){
- var btn=this;$('#coError').classList.add('hidden');
+$('#placeOrder').onclick=function(){submitOrder(this,false)};
+async function submitOrder(btn,retried){
+ $('#coError').classList.add('hidden');
  var pay=curPay();if(!pay)return showErr('اختر طريقة الدفع.');
  var body={items:Object.keys(cart).map(function(k){var kk=parseKey(k);return{product_id:kk.pid,qty:cart[k],variant_id:kk.vid||undefined}}),payment_method_id:pay.id};
  var a=$('#addrSel').value;
  if(a==='new'||!a){if(!$('#coGov').value||!$('#coCenter').value||!$('#coDetails').value.trim())return showErr('كمّل المحافظة والمركز والعنوان بالتفصيل.');
   body.address={country_id:1,governorate_id:+$('#coGov').value,center_id:+$('#coCenter').value,village:$('#coVillage').value.trim(),details:$('#coDetails').value.trim()}}
- else body.address_id=+a;
+ else body.address_id=a;
  if(pay.kind==='transfer'){var ref=$('#coRef').value.trim();if(!ref)return showErr('اكتب رقم عملية التحويل.');if(!receiptData)return showErr('ارفع صورة إيصال التحويل.');body.transfer_ref=ref;body.receipt=receiptData}
  var ac=($('#coAff')&&$('#coAff').value||'').trim();if(ac&&!$('#affBox').classList.contains('hidden')){try{var cr=await j('/affiliate/check?code='+encodeURIComponent(ac));if(!cr.valid)return showErr(AFFE[cr.reason]||'كود المسوّق غير صحيح.');body.aff_code=ac}catch(x){return showErr('تعذّر التحقق من كود المسوّق.')}} if(COUPON)body.coupon_code=COUPON.code;
  if(!body.items.length)return showErr('السلة فاضية.');
@@ -903,11 +909,13 @@ $('#placeOrder').onclick=async function(){
   cart={};saveCart();updateCartUI();showView('successView');load(false);
  }catch(e){
   var M={insufficient_stock:'الكمية المطلوبة مش متوفرة دلوقتي. راجع السلة.',product_unavailable:'منتج في السلة مش متاح حالياً.',too_many:'حاول تاني بعد شوية.',bad_receipt:'صورة الإيصال مش مقبولة، جرّب صورة أصغر.',invalid_code:'الكوبون اتشال لأنه غير صحيح.',coupon_expired:'الكوبون اتشال لأنه منتهي.',min_order:'الكوبون اتشال: الطلب أقل من حده الأدنى.',usage_exceeded:'الكوبون اتشال: وصل لحد الاستخدام.',already_used:'الكوبون اتشال: مستخدم قبل كده.',not_first_order:'الكوبون اتشال: لأول طلب فقط.'};
-  if(['invalid_code','coupon_expired','min_order','usage_exceeded','already_used','not_first_order'].indexOf(e.message)>-1){COUPON=null;var cb=$('#coCoupon');if(cb){cb.value='';cb.disabled=false}var bb=$('#couponChk');if(bb)bb.textContent='تطبيق';var cm=$('#couponMsg');if(cm)cm.textContent='';refreshTotals()}
+  if(['invalid_code','coupon_expired','min_order','usage_exceeded','already_used','not_first_order'].indexOf(e.message)>-1){COUPON=null;var cb=$('#coCoupon');if(cb){cb.value='';cb.disabled=false}var bb=$('#couponChk');if(bb)bb.textContent='تطبيق';var cm=$('#couponMsg');if(cm){cm.className='aff-msg bad';cm.textContent=M[e.message]||'الكوبون اتشال.'}refreshTotals();
+   if(!retried){btn.disabled=false;btn.textContent='تأكيد الطلب';return submitOrder(btn,true)}
+  }
   if(e.status===401){localStorage.removeItem('sand-token');enterCheckout();return}
   showErr(M[e.message]||'حصلت مشكلة وإحنا بنأكد الطلب. جرّب تاني.');
  }finally{btn.disabled=false;btn.textContent='تأكيد الطلب'}
-};
+}
 if(location.hash==='#cart'||new URLSearchParams(location.search).get('cart')){setTimeout(openCart,300)}
 updateCartUI();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
@@ -915,6 +923,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 <script>
 var AFFE={invalid_code:'كود المسوّق غير صحيح.',self_referral:'مينفعش تستخدم كودك الشخصي أو كود مرتبط بحسابك.',affiliate_disabled:'نظام الأكواد غير مفعّل حالياً.'};
 var CPE={invalid_code:'الكود غير صحيح',coupon_expired:'الكوبون منتهي',min_order:'الطلب أقل من الحد الأدنى للكوبون',usage_exceeded:'الكوبون خلص (وصل لحد الاستخدام)',already_used:'استخدمت الكوبون ده قبل كده',not_first_order:'الكوبون ده لأول طلب فقط'};
+(function(){var t=document.getElementById('couponToggle');if(!t)return;t.onclick=function(){var f=document.getElementById('couponForm');f.classList.toggle('hidden');t.textContent=f.classList.contains('hidden')?'عندك كوبون خصم؟ ⌄':'اخفاء الكوبون ⌃'}})();
 (function(){var b=document.getElementById('couponChk');if(!b)return;b.onclick=async function(){var v=$('#coCoupon').value.trim(),m=$('#couponMsg');
  if(COUPON){COUPON=null;$('#coCoupon').value='';$('#coCoupon').disabled=false;b.textContent='تطبيق';m.textContent='';refreshTotals();return}
  if(!v){m.textContent='';return}
