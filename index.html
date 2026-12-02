@@ -530,7 +530,7 @@ input,select,textarea{font-size:16px!important}
    <div class="success-box">
     <div class="big"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:44px;height:44px" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div>
     <h3>تم استلام طلبك</h3>
-    <p style="color:var(--muted);font-size:.92rem">رقم طلبك: <b id="ordNum" style="color:var(--gold)"></b><br><span id="ordMsg"></span></p>
+    <p style="color:var(--muted);font-size:.92rem">رقم طلبك: <b id="ordNum" style="color:var(--gold)"></b><br><span id="ordMsg"></span><br><small style="color:var(--gold-2)">بعد تأكيد الطلب هتلاقي الفاتورة في حسابي ← طلباتي.</small></p>
     <button class="btn btn-ghost" style="width:100%;margin-top:14px" onclick="closeAll()">متابعة التسوق</button>
    </div>
   </div>
@@ -925,7 +925,7 @@ var CPE={invalid_code:'الكود غير صحيح',coupon_expired:'الكوبو�
  catch(e){var d=0;COUPON=null;refreshTotals();m.className='aff-msg bad';m.textContent=CPE[e.message]||'الكود غير صحيح'}}})();
 (function(){var b=document.getElementById('affChk');if(!b)return;b.onclick=async function(){var v=document.getElementById('coAff').value.trim(),m=document.getElementById('affMsg');if(!v){m.textContent='';return}m.className='aff-msg';m.textContent='جاري التحقق…';try{var r=await j('/affiliate/check?code='+encodeURIComponent(v));m.className='aff-msg '+(r.valid?'ok':'bad');m.textContent=r.valid?'✓ الكود صحيح':(AFFE[r.reason]||'الكود غير صحيح')}catch(e){m.className='aff-msg bad';m.textContent='سجّل دخولك الأول أو جرّب تاني'}}})();
 </script>
-<script src="push-client.js?v=2.1" defer></script>
-<script src="widgets.js?v=2.1" defer></script>
+<script src="push-client.js?v=2.2" defer></script>
+<script src="widgets.js?v=2.2" defer></script>
 </body>
 </html>
