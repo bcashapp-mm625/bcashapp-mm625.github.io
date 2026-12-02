@@ -1,5 +1,13 @@
 /* Web Push enable banner. SandPush.init({api, token: fn}) */
-window.SandPush={init:function(o){
+window.SandPush={enable:async function(o){ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return {ok:false,reason:'unsupported'};
+ var tok=o.token;if(!tok())return {ok:false,reason:'auth'};
+ function b64(s){var p='='.repeat((4-s.length%4)%4),r=(s+p).replace(/-/g,'+').replace(/_/g,'/'),a=atob(r),u=new Uint8Array(a.length);for(var i=0;i<a.length;i++)u[i]=a.charCodeAt(i);return u}
+ try{var p=await Notification.requestPermission();if(p!=='granted')return {ok:false,reason:'denied'};
+  var reg=await navigator.serviceWorker.ready;var k=await (await fetch(o.api+'/push/key')).json();
+  var s=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k.key)});
+  var r=await fetch(o.api+'/push/subscribe',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok()},body:JSON.stringify({subscription:s.toJSON()})});
+  if(!r.ok)return {ok:false,reason:'server'};localStorage.setItem('sand-push-'+o.scope,'1');return {ok:true}}catch(e){return {ok:false,reason:String(e&&e.message||e).slice(0,80)}}},
+init:function(o){
  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
  var tok=o.token;if(!tok())return;
  function b64(s){var p='='.repeat((4-s.length%4)%4),r=(s+p).replace(/-/g,'+').replace(/_/g,'/'),a=atob(r),u=new Uint8Array(a.length);for(var i=0;i<a.length;i++)u[i]=a.charCodeAt(i);return u}
