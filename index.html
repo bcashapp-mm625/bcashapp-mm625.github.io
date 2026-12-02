@@ -536,6 +536,7 @@ input,select,textarea{font-size:16px!important}
     <div class="tot-row" style="margin-top:14px"><span>المجموع</span><b id="coSub">0</b></div>
     <div class="tot-row"><span>الشحن</span><b id="coShip">—</b></div>
     <div class="tot-row hidden" id="coDiscRow" style="color:var(--green,#2a7d2a)"><span id="coDiscLbl">الخصم</span><b id="coDisc">0</b></div>
+    <div class="tot-row hidden" id="coMDiscRow" style="color:var(--green,#2a7d2a)"><span>خصم المسوق</span><b id="coMDisc">0</b></div>
     <div class="tot-row grand"><span>الإجمالي المستحق</span><span id="coTotal">0</span></div>
     <button class="btn btn-gold" style="width:100%;margin-top:12px" id="placeOrder">تأكيد الطلب</button>
     <p id="coError" style="color:var(--red);font-size:.88rem;margin-top:8px" class="hidden"></p>
@@ -794,8 +795,8 @@ function varOf(p,vid){return vid?(p.variants||[]).filter(function(x){return x.id
 function priceOf(p,vid){var v=varOf(p,vid);return v&&v.price!=null?v.price:p.price}
 function stockOf(p,vid){var v=varOf(p,vid);return vid?(v?v.stock:0):p.stock}
 function cartSubtotal(){return Object.keys(cart).reduce(function(a,k){var kk=parseKey(k),p=findP(kk.pid);return a+(p?priceOf(p,kk.vid)*cart[k]:0)},0)}
-function addToCart(id,q,vid){var p=findP(id);if(!p)return;var key=vid?id+'::'+vid:id;cart[key]=Math.min((cart[key]||0)+q,stockOf(p,vid));saveCart();updateCartUI();showToast('تمت إضافة «'+p.name+'» للسلة ✓')}
-function setQty(key,q){var kk=parseKey(key);var p=findP(kk.pid);if(q<=0)delete cart[key];else cart[key]=Math.min(q,p?stockOf(p,kk.vid):q);saveCart();updateCartUI()}
+function addToCart(id,q,vid){var p=findP(id);if(!p)return;var key=vid?id+'::'+vid:id;cart[key]=Math.min((cart[key]||0)+q,stockOf(p,vid));saveCart();updateCartUI();refreshMdisc();showToast('تمت إضافة «'+p.name+'» للسلة ✓')}
+function setQty(key,q){var kk=parseKey(key);var p=findP(kk.pid);if(q<=0)delete cart[key];else cart[key]=Math.min(q,p?stockOf(p,kk.vid):q);saveCart();updateCartUI();refreshMdisc()}
 function updateCartUI(){
  if(loaded){Object.keys(cart).forEach(function(k){var kk=parseKey(k),p=findP(kk.pid);var st=p?stockOf(p,kk.vid):0;if(!p||st<=0)delete cart[k];else if(cart[k]>st)cart[k]=st});saveCart()}
  var n=cartCount(),b=$('#cartBadge');b.textContent=n.toLocaleString('en-US');b.classList.toggle('hidden',n===0);
@@ -867,12 +868,16 @@ $('#accountBtn').onclick=function(){location.href='account.html'};
 var GOV=[],ADDR=[],geoLoaded=false,recvData=null;
 function govCostFor(govId,sub){var f=S.free_shipping_over;if(Number.isInteger(f)&&f>0&&sub*100>=f)return 0;var by=S.shipping_by_governorate||{};if(Number.isInteger(by[String(govId)]))return by[String(govId)]/100;return Number.isInteger(S.shipping_default)?S.shipping_default/100:0}
 function curGov(){var v=$('#addrSel').value;if(v&&v!=='new'){var a=ADDR.filter(function(x){return String(x.id)===v})[0];return a?a.governorate_id:null}return $('#coGov').value||null}
-var COUPON=null;
+var COUPON=null;var MDISC=null;
+function mdiscItems(){return Object.keys(cart).map(function(k){var kk=parseKey(k);return {product_id:kk.pid,qty:cart[k]}})}
+async function refreshMdisc(){if(!MDISC)return;try{var pv=await j('/marketer-discount/preview',{method:'POST',body:JSON.stringify({code:MDISC.code,items:mdiscItems()})});if(pv&&pv.discount>0){MDISC.discount=pv.discount;MDISC.stacks_with_coupon=pv.stacks_with_coupon}else MDISC=null}catch(e){MDISC=null}refreshTotals()}
 function couponDiscount(sub,ship){if(!COUPON)return 0;if(COUPON.free_shipping)return ship||0;return Math.min(COUPON.discount||0,sub)}
-function refreshTotals(){var sub=cartSubtotal(),g=curGov(),ship=g?govCostFor(g,sub):null;var d=couponDiscount(sub,ship);
+function refreshTotals(){var sub=cartSubtotal(),g=curGov(),ship=g?govCostFor(g,sub):null;var d=couponDiscount(sub,ship);var md=MDISC?MDISC.discount:0;
+ if(md&&COUPON&&!MDISC.stacks_with_coupon){if(d>md)md=0;else d=0}
  $('#coSub').textContent=fmt(sub);$('#coShip').textContent=ship==null?'يظهر بعد اختيار العنوان':(ship===0?'مجاني':fmt(ship));
  var dr=$('#coDiscRow');if(dr)dr.classList.toggle('hidden',!d);if(d)$('#coDisc').textContent='- '+fmt(d);
- $('#coTotal').textContent=fmt(sub+(ship||0)-d)}
+ var mr=$('#coMDiscRow');if(mr)mr.classList.toggle('hidden',!md);if(md)$('#coMDisc').textContent='- '+fmt(md);
+ $('#coTotal').textContent=fmt(sub+(ship||0)-d-md)}
 async function enterCheckout(){
  showView('checkoutView');
  if(!tok()){$('#needLogin').classList.remove('hidden');$('#coForm').classList.add('hidden');return}
@@ -915,7 +920,7 @@ async function submitOrder(btn,retried){
   var o=await j('/orders',{method:'POST',body:JSON.stringify(body)});
   $('#ordNum').textContent=o.number;
   $('#ordMsg').textContent=pay.kind==='transfer'?'استلمنا الإيصال وهنراجع التحويل ونأكد طلبك.':'هنتواصل معاك لتأكيد الطلب قبل الشحن.';
-  cart={};saveCart();updateCartUI();showView('successView');load(false);
+  MDISC=null;cart={};saveCart();updateCartUI();showView('successView');load(false);
  }catch(e){
   var M={insufficient_stock:'الكمية المطلوبة مش متوفرة دلوقتي. راجع السلة.',product_unavailable:'منتج في السلة مش متاح حالياً.',too_many:'حاول تاني بعد شوية.',bad_receipt:'صورة الإيصال مش مقبولة، جرّب صورة أصغر.',invalid_code:'الكوبون اتشال لأنه غير صحيح.',coupon_expired:'الكوبون اتشال لأنه منتهي.',min_order:'الكوبون اتشال: الطلب أقل من حده الأدنى.',usage_exceeded:'الكوبون اتشال: وصل لحد الاستخدام.',already_used:'الكوبون اتشال: مستخدم قبل كده.',not_first_order:'الكوبون اتشال: لأول طلب فقط.'};
   if(['invalid_code','coupon_expired','min_order','usage_exceeded','already_used','not_first_order'].indexOf(e.message)>-1){COUPON=null;var cb=$('#coCoupon');if(cb){cb.value='';cb.disabled=false}var bb=$('#couponChk');if(bb)bb.textContent='تطبيق';var cm=$('#couponMsg');if(cm){cm.className='aff-msg bad';cm.textContent=M[e.message]||'الكوبون اتشال.'}refreshTotals();
@@ -941,7 +946,8 @@ var CPE={invalid_code:'الكود غير صحيح',coupon_expired:'الكوبو�
  try{var items=Object.keys(cart).map(function(k){return {product_id:k,qty:cart[k]}});var r=await j('/coupons/validate',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok()},body:JSON.stringify({code:v,items:items})});
   COUPON=r;$('#coCoupon').disabled=true;b.textContent='إزالة';m.className='aff-msg ok';m.textContent=r.free_shipping?'✓ شحن مجاني اتطبق':'✓ خصم '+fmt(r.discount)+' اتطبق';refreshTotals()}
  catch(e){var d=0;COUPON=null;refreshTotals();m.className='aff-msg bad';m.textContent=CPE[e.message]||'الكود غير صحيح'}}})();
-(function(){var b=document.getElementById('affChk');if(!b)return;b.onclick=async function(){var v=document.getElementById('coAff').value.trim(),m=document.getElementById('affMsg');if(!v){m.textContent='';return}m.className='aff-msg';m.textContent='جاري التحقق…';try{var r=await j('/affiliate/check?code='+encodeURIComponent(v));m.className='aff-msg '+(r.valid?'ok':'bad');m.textContent=r.valid?'✓ الكود صحيح':(AFFE[r.reason]||'الكود غير صحيح')}catch(e){m.className='aff-msg bad';m.textContent='سجّل دخولك الأول أو جرّب تاني'}}})();
+(function(){var b=document.getElementById('affChk');if(!b)return;b.onclick=async function(){var v=document.getElementById('coAff').value.trim(),m=document.getElementById('affMsg');if(!v){m.textContent='';return}m.className='aff-msg';m.textContent='جاري التحقق…';try{var r=await j('/affiliate/check?code='+encodeURIComponent(v));m.className='aff-msg '+(r.valid?'ok':'bad');if(r.valid){MDISC=null;try{var pv=await j('/marketer-discount/preview',{method:'POST',body:JSON.stringify({code:v,items:mdiscItems()})});if(pv&&pv.discount>0){MDISC={code:v,discount:pv.discount,name:pv.name,stacks_with_coupon:pv.stacks_with_coupon};m.textContent='✓ الكود صحيح — خصم '+fmt(pv.discount)+' هيتحسب على طلبك'}else m.textContent='✓ الكود صحيح'}catch(x){m.textContent='✓ الكود صحيح'}refreshTotals()}else m.textContent=(AFFE[r.reason]||'الكود غير صحيح')}catch(e){m.className='aff-msg bad';m.textContent='سجّل دخولك الأول أو جرّب تاني'}}});
+(function(){var i=document.getElementById('coAff');if(!i)return;i.oninput=function(){if(MDISC){MDISC=null;refreshTotals()}}})();
 </script>
 <script src="push-client.js?v=2.2" defer></script>
 <script src="widgets.js?v=2.2" defer></script>
