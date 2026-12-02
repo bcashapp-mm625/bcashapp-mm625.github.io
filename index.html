@@ -636,10 +636,11 @@ async function load(first){
   var r=await Promise.all([j('/products'),first?j('/categories'):Promise.resolve(C),first?j('/payment-methods'):Promise.resolve(PM),first?j('/settings/public'):Promise.resolve(S)]);
   C=r[1];PM=r[2];S=r[3];
   var s=JSON.stringify(r[0]);if(s===sig&&loaded)return;sig=s;
-  P=r[0].map(mapP);loaded=true;renderCats();renderProducts();renderExtras();if(first){renderPay();renderSettings()}updateCartUI();
+  try{localStorage.setItem('sand-cache',JSON.stringify({P:r[0],C:C,PM:PM,S:S}))}catch(e){}P=r[0].map(mapP);loaded=true;renderCats();renderProducts();renderExtras();if(first){renderPay();renderSettings()}updateCartUI();
  }catch(e){if(!loaded){$('#prodGrid').classList.add('hidden');var eb=$('#emptyBox');eb.innerHTML='تعذّر تحميل المنتجات. تأكد من الإنترنت وجرّب تاني.<br><button class="btn btn-gold" style="margin-top:12px" onclick="location.reload()">إعادة المحاولة</button>';eb.classList.remove('hidden')}}
 }
-load(true);setInterval(function(){if(!document.hidden)load(false)},5000);
+(function(){try{var c=JSON.parse(localStorage.getItem('sand-cache')||'null');if(c&&c.P&&c.C){C=c.C;PM=c.PM||[];S=c.S||{};P=c.P.map(mapP);loaded=true;sig=JSON.stringify(c.P);renderCats();renderProducts();renderExtras();renderPay();renderSettings();updateCartUI()}}catch(e){}})();
+load(true);setInterval(function(){if(!document.hidden)load(false)},20000);document.addEventListener('visibilitychange',function(){if(!document.hidden)load(false)});
 
 var pmId=null,pmQty=1;
 function findP(id){return P.filter(function(x){return x.id===id})[0]}

@@ -504,5 +504,6 @@ $('#fr').onsubmit=async function(e){e.preventDefault();say('');if(!v1()){step(1)
  try{done(await j('/auth/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}))}catch(x){say(x.message);if(['already_exists','bad_username','bad_email','bad_phone','weak_password','password_mismatch'].indexOf(x.code)>-1)step(1),say(x.message)}finally{btn.disabled=false;btn.textContent='إنشاء الحساب'}};
 </script>
 <script src="member.js"></script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
 <script src="widgets.js" defer></script>
 </body></html>
