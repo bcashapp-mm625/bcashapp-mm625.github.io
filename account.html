@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حسابي | سند SAND</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6e4d0;--card:#fff8ef;--ink:#2b1a08;--muted:#7a5a35;--gold1:#c28a43;--gold2:#8f5f26;--line:#e3c9a8}
+[data-theme=dark]{--bg:#17100a;--card:#241a10;--ink:#f6e4d0;--muted:#c9a574;--gold1:#d4a24f;--gold2:#ad7a3b;--line:#3a2a18}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font-family:'Noto Kufi Arabic',sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 5vw;border-bottom:1px solid var(--line)}
+.logo{font-family:'Playfair Display',serif;letter-spacing:.35em;font-size:26px;color:var(--gold2);text-decoration:none}
+[data-theme=dark] .logo{color:var(--gold1)}
+.icon{background:none;border:1px solid var(--line);color:var(--ink);border-radius:50%;width:40px;height:40px;font-size:18px;cursor:pointer}
+main{max-width:520px;margin:30px auto;padding:0 16px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1;padding:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;cursor:pointer}
+.tabs button.on{background:linear-gradient(135deg,var(--gold1),var(--gold2));color:#fff;border-color:transparent}
+form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px}
+label{font-size:13px;color:var(--muted)}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.btn{background:linear-gradient(135deg,var(--gold1),var(--gold2));color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:600;cursor:pointer}
+#msg{min-height:22px;font-size:14px}.err{color:#c0392b}.ok{color:#2e7d32}
+</style></head>
+<body>
+<header><a class="logo" href="index.html">SAND</a><button class="icon" id="t">🌙</button></header>
+<main>
+<div id="in"><div class="tabs"><button id="tl" class="on">دخول</button><button id="tr">حساب جديد</button></div>
+<form id="fl"><label>اسم المستخدم أو الإيميل أو الموبايل</label><input name="login" required><label>كلمة السر</label><input name="password" type="password" required><button class="btn">دخول</button></form>
+<form id="fr" hidden>
+<label>اسم المستخدم (إنجليزي)</label><input name="username" required>
+<label>الاسم بالكامل</label><input name="full_name" required>
+<label>رقم الموبايل</label><input name="phone" inputmode="tel" required>
+<label>الإيميل</label><input name="email" type="email" required>
+<label>كلمة السر (8 حروف على الأقل)</label><input name="password" type="password" required>
+<label>تأكيد كلمة السر</label><input name="confirm_password" type="password" required>
+<label>الدولة</label><select name="country_id"></select>
+<label>المحافظة</label><select name="governorate_id" required></select>
+<label>المركز</label><select name="center_id" required></select>
+<label>القرية (اختياري)</label><input name="village">
+<label>العنوان بالتفصيل</label><textarea name="details" rows="2" required></textarea>
+<button class="btn">إنشاء الحساب</button></form></div>
+<div id="out" hidden><form><b id="who"></b><button type="button" class="btn" id="lo">تسجيل الخروج</button></form></div>
+<p id="msg"></p></main>
+<script>
+const API='https://sand-api-bcashapp-mm625.vercel.app/api',$=s=>document.querySelector(s),root=document.documentElement;
+function th(m){root.dataset.theme=m;localStorage.setItem('sand-theme',m);$('#t').textContent=m==='dark'?'☀️':'🌙'}
+th(localStorage.getItem('sand-theme')||'light');$('#t').onclick=()=>th(root.dataset.theme==='dark'?'light':'dark');
+const E={missing_fields:'كمل كل الخانات',bad_username:'اسم المستخدم حروف إنجليزي وأرقام فقط (3 على الأقل)',bad_email:'الإيميل غير صحيح',bad_phone:'رقم الموبايل غير صحيح',weak_password:'كلمة السر قصيرة',password_mismatch:'كلمتا السر مش متطابقتين',already_exists:'الحساب ده موجود قبل كده',invalid_credentials:'البيانات غلط',too_many_attempts:'محاولات كتير، استنى شوية',blocked:'الحساب موقوف'};
+const say=(t,ok)=>{$('#msg').className=ok?'ok':'err';$('#msg').textContent=t};
+const j=async(p,o)=>{const r=await fetch(API+p,o);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(E[d.error]||'حصلت مشكلة، حاول تاني');return d};
+function show(){const u=JSON.parse(localStorage.getItem('sand-user')||'null');$('#in').hidden=!!u;$('#out').hidden=!u;if(u)$('#who').textContent='أهلا '+u.full_name}
+$('#tl').onclick=()=>{$('#fl').hidden=false;$('#fr').hidden=true;$('#tl').className='on';$('#tr').className=''};
+$('#tr').onclick=()=>{$('#fl').hidden=true;$('#fr').hidden=false;$('#tr').className='on';$('#tl').className=''};
+const opt=(a,k='name_ar')=>a.map(x=>`<option value="${x.id}">${x[k]}</option>`).join('');
+(async()=>{try{const c=await j('/geo/countries');$('[name=country_id]').innerHTML=opt(c);const g=await j('/geo/governorates');$('[name=governorate_id]').innerHTML='<option value="">اختار المحافظة</option>'+opt(g)}catch(e){}})();
+$('[name=governorate_id]').onchange=async e=>{$('[name=center_id]').innerHTML='';if(!e.target.value)return;try{$('[name=center_id]').innerHTML=opt(await j('/geo/centers?governorate_id='+e.target.value))}catch(x){}};
+const done=d=>{localStorage.setItem('sand-token',d.token);localStorage.setItem('sand-user',JSON.stringify(d.user));say('تمام ✅',1);show()};
+$('#fl').onsubmit=async e=>{e.preventDefault();try{done(await j('/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(e.target)))}))}catch(x){say(x.message)}};
+$('#fr').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const address={country_id:f.country_id,governorate_id:f.governorate_id,center_id:f.center_id,village:f.village,details:f.details};['country_id','governorate_id','center_id','village','details'].forEach(k=>delete f[k]);f.address=address;try{done(await j('/auth/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(f)}))}catch(x){say(x.message)}};
+$('#lo').onclick=()=>{localStorage.removeItem('sand-token');localStorage.removeItem('sand-user');show();say('')};
+show();
+</script></body></html>

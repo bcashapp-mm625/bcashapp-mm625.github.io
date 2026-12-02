@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SAND | ساند</title>
+<title>SAND | سند</title>
 <meta name="theme-color" content="#f6e4d0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:14p
 .logo{font-family:'Playfair Display',serif;letter-spacing:.35em;font-size:26px;color:var(--gold2)}
 [data-theme=dark] .logo{color:var(--gold1)}
 button{font-family:inherit;cursor:pointer}
-.icon{background:none;border:1px solid var(--line);color:var(--ink);border-radius:50%;width:40px;height:40px;font-size:18px}
+a.btn{display:inline-block}.icon{background:none;border:1px solid var(--line);color:var(--ink);border-radius:50%;width:40px;height:40px;font-size:18px}
 .btn{background:linear-gradient(135deg,var(--gold1),var(--gold2));color:#fff;border:0;border-radius:10px;padding:12px 26px;font-size:16px;font-weight:600}
 .hero{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;padding:40px 5vw}
 .hero h1{font-size:clamp(28px,5vw,48px);line-height:1.4;margin-bottom:12px}
@@ -38,10 +38,10 @@ footer{background:var(--foot);color:var(--footink);padding:28px 5vw;text-align:c
 <body>
 <header>
   <div class="logo">SAND</div>
-  <div style="display:flex;gap:10px"><button class="icon" id="t" aria-label="الوضع الداكن">🌙</button></div>
+  <div style="display:flex;gap:10px"><a class="btn" href="account.html" style="text-decoration:none;padding:9px 18px;font-size:14px" id="acc">حسابي</a><button class="icon" id="t" aria-label="الوضع الداكن">🌙</button></div>
 </header>
 <section class="hero">
-  <div><h1>ساند، أناقة بلون الرمال</h1><p>منتجات مختارة بعناية، توصيل لكل محافظات مصر.</p><button class="btn" onclick="document.getElementById('p').scrollIntoView({behavior:'smooth'})">تصفح المنتجات</button></div>
+  <div><h1>سند، أناقة بلون الرمال</h1><p>منتجات مختارة بعناية، توصيل لكل محافظات مصر.</p><button class="btn" onclick="document.getElementById('p').scrollIntoView({behavior:'smooth'})">تصفح المنتجات</button></div>
   <img src="logo.jpg" alt="SAND">
 </section>
 <h2 id="p">المنتجات</h2>
@@ -63,6 +63,7 @@ async function load(){
   document.getElementById('g').innerHTML=list.map(p=>`<div class="card"><div class="ph">${p.image_id?`<img src="${API}/images/${esc(p.image_id)}" alt="">`:'SAND'}</div><b>${esc(p.name_ar||p.name)}</b><span>${(Number(p.price_piasters||p.price||0)/100).toLocaleString('ar-EG')} ج.م</span></div>`).join('');
  }catch(e){}
 }
+const _u=localStorage.getItem('sand-user');if(_u)document.getElementById('acc').textContent=JSON.parse(_u).full_name.split(' ')[0];
 load();setInterval(load,5000);
 </script>
 </body>
